@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Party Sequence</title>
+<style>
+    /* --- existing styles remain unchanged --- */
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #6e00ff, #c300ff);
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+    .bg-icons {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .bg-icons span {
+        position: absolute;
+        font-size: 24px;
+        color: rgba(255, 255, 255, 0.15);
+        animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    .cake { top: 20%; left: 10%; }
+    .gift { top: 60%; left: 40%; }
+    .heart { top: 40%; right: 20%; }
+    .party { bottom: 20%; right: 30%; }
+    .spark { top: 10%; right: 10%; }
+
+    .card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 30px 50px;
+        border-radius: 12px;
+        text-align: center;
+        color: white;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        z-index: 1;
+        opacity: 1;
+        transition: opacity 0.8s ease, bottom 0.8s ease, left 0.8s ease;
+    }
+    .bottom-left {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+    }
+    .party-card {
+        font-size: 20px;
+        font-weight: bold;
+        padding: 20px 30px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        color: white;
+        cursor: pointer;
+    }
+    .buttons {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 25px;
+        background: linear-gradient(135deg, #4a00ff, #a600ff);
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    .hidden { opacity: 0; pointer-events: none; }
+
+    /* Balloons */
+    .balloon {
+        position: absolute;
+        bottom: -100px;
+        border-radius: 50% 50% 45% 45%;
+        animation: floatUp linear forwards;
+        cursor: pointer;
+        box-shadow: inset -5px -10px rgba(0,0,0,0.2);
+        z-index: 2;
+    }
+    .string {
+        position: absolute;
+        width: 2px;
+        height: 40px;
+        background: #444;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 100%;
+    }
+    @keyframes floatUp {
+        0% { transform: translateY(0); opacity: 1; }
+        100% { transform: translateY(-110vh); opacity: 0; }
+    }
+    .pop { animation: popAnim 0.3s forwards; }
+    @keyframes popAnim { to { transform: scale(0); opacity: 0; } }
+
+    /* Cake Ceremony */
+    .cake-scene { text-align: center; color: white; }
+    .cake-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-top: 20px;
+    }
+    .cake-base {
+        width: 220px;
+        height: 120px;
+        background: #ff9f43;
+        border-radius: 0 0 20px 20px;
+        position: relative;
+        box-shadow: inset 0 -10px #e17055;
+    }
+    .icing {
+        position: absolute;
+        top: -20px;
+        width: 220px;
+        height: 40px;
+        background: #fff;
+        border-radius: 20px 20px 0 0;
+        box-shadow: inset 0 -5px #f8c291;
+    }
+    .candles {
+        position: absolute;
+        top: -50px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+    }
+    .candle {
+        width: 12px;
+        height: 35px;
+        background: #ffeaa7;
+        border-radius: 3px;
+        position: relative;
+        cursor: pointer;
+    }
+    .candle.lit::before {
+        content: "";
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 10px;
+        height: 15px;
+        background: orange;
+        border-radius: 50%;
+        box-shadow: 0 0 15px yellow;
+    }
+    .knife { display: none; width: 100px; cursor: grab; margin-top: 20px; }
+    .wish-btn { margin-top: 20px; }
+
+    /* Envelope Page */
+.envelope-scene {
+    text-align: center;
+    color: white;
+}
+.envelope {
+    position: relative;
+    width: 250px;
+    height: 220px;
+    background: #ff6f61;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    margin: 40px auto;
+}
+.flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 125px solid transparent;
+    border-right: 125px solid transparent;
+    border-bottom: 90px solid #ffb6b9;
+    transform-origin: top center;
+    transition: transform .6s ease;
+}
+.letter {
+    position: absolute;
+    bottom: -140%;
+    left: 15px;
+    width: 220px;
+    height: 200px;
+    background: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+    transition: bottom 0.8s cubic-bezier(.2,.9,.2,1);
+    padding: 12px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+.envelope.open .letter {
+    bottom: 18px;
+}
+.envelope .letter .placeholder-text {
+    color: #111;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+}
+.envelope.open .flap {
+    transform: rotateX(180deg);
+}
+</style>
+</head>
+<body>
+<div class="bg-icons">
+    <span class="cake">🎂</span>
+    <span class="gift">🎁</span>
+    <span class="heart">❤️</span>
+    <span class="party">🎉</span>
+    <span class="spark">✨</span>
+</div>
+
+<!-- ADDED: audio element (keep this file in same folder or change src) -->
+<audio id="birthdaySong" src="song.mp3" loop preload="auto"></audio>
+
+<div id="card" class="card">
+    <div class="icon">⭐</div>
+    <p>I’ve set up something super vibrant<br>just for you...</p>
+</div>
+
+<script>
+const card = document.getElementById('card');
+
+/* ADDED: reference to audio and a guard flag */
+const birthdaySong = document.getElementById('birthdaySong');
+let musicStarted = false;
+
+const steps = [
+    { html: `<div class="icon">⭐</div><p>Remember, you light up every room<br>you enter!</p><div class="buttons"><button class="btn" data-next="2">Yes, please!</button><button class="btn" data-next="2">Show me!</button></div>` },
+    { html: `<p>I’ve curated a special song just for you.<br>Ready to listen?</p><div class="buttons"><button class="btn" data-next="3">Yes, play it!</button></div>` },
+    { html: `<div class="party-card">Let's get this party started!</div><div class="buttons"><button class="btn" data-next="4">Continue 🎈</button></div>` },
+    { html: `<div class="party-card" id="toCake">🎈 Continue to Cake Ceremony 🎂</div>` }
+];
+
+function changeContent(newHTML, isFinal=false) {
+    card.classList.add('hidden');
+    setTimeout(() => {
+        card.innerHTML = newHTML;
+        card.classList.remove('hidden');
+        if (isFinal) {
+            card.classList.add('bottom-left');
+            startBalloonParty();
+            document.getElementById('toCake').addEventListener('click', showCakeScene);
+        } else {
+            card.classList.remove('bottom-left');
+        }
+        attachButtonHandlers();
+    }, 800);
+}
+
+/* ADDED: fade-in music function (minimal, safe) */
+function fadeInMusic() {
+    if (musicStarted) return; // don't restart
+    musicStarted = true;
+    try {
+        birthdaySong.volume = 0;
+    } catch(e){}
+    const p = birthdaySong.play();
+    if (p !== undefined) p.catch(err => console.log("Audio play blocked (will work after user gesture):", err));
+    let vol = 0;
+    const iv = setInterval(() => {
+        vol = Math.min(1, vol + 0.05);
+        try { birthdaySong.volume = vol; } catch(e){}
+        if (vol >= 1) clearInterval(iv);
+    }, 100);
+}
+
+function attachButtonHandlers() {
+    card.querySelectorAll('[data-next]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const nextIndex = parseInt(btn.getAttribute('data-next'));
+
+            // ONLY added this tiny check to start music on that exact button text
+            if (btn.textContent.trim().toLowerCase() === "yes, play it!") {
+                fadeInMusic();
+            }
+
+            changeContent(steps[nextIndex - 1].html, nextIndex === 4);
+        });
+    });
+}
+
+function startBalloonParty() {
+    const interval = setInterval(createBalloon, 500);
+    setTimeout(() => clearInterval(interval), 8000);
+}
+function createBalloon() {
+    const balloon = document.createElement('div');
+    balloon.classList.add('balloon');
+    balloon.style.backgroundColor = getRandomColor();
+    balloon.style.left = Math.random() * 100 + 'vw';
+    const size = 40 + Math.random() * 30;
+    balloon.style.width = size + 'px';
+    balloon.style.height = size * 1.4 + 'px';
+    balloon.style.animationDuration = 5 + Math.random() * 4 + 's';
+    const string = document.createElement('div');
+    string.classList.add('string');
+    balloon.appendChild(string);
+    balloon.addEventListener('click', () => { balloon.classList.add('pop'); setTimeout(() => balloon.remove(), 300); });
+    document.body.appendChild(balloon);
+    setTimeout(() => balloon.remove(), 10000);
+}
+function getRandomColor() {
+    const colors = ['#ff4b5c', '#ffb400', '#3dc1d3', '#4cd137', '#9b59b6', '#e67e22', '#f368e0'];
+    return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function showCakeScene() {
+    card.classList.remove('bottom-left');
+    card.innerHTML = `
+        <div class="cake-scene">
+            <h2>Click the candles to light them 🔥</h2>
+            <div class="cake-wrapper">
+                <div class="icing"></div>
+                <div class="cake-base"></div>
+                <div class="candles">
+                    <div class="candle"></div>
+                    <div class="candle"></div>
+                    <div class="candle"></div>
+                </div>
+            </div>
+            <button class="btn wish-btn" style="display:none;">Make a wish and blow the candles 🎂</button>
+            <img src="silver-knife.png" class="knife">
+        </div>
+    `;
+    setupCakeLogic();
+}
+
+function setupCakeLogic() {
+    const candles = document.querySelectorAll('.candle');
+    const wishBtn = document.querySelector('.wish-btn');
+    const knife = document.querySelector('.knife');
+    let litCount = 0;
+
+    candles.forEach(candle => {
+        candle.addEventListener('click', () => {
+            if (!candle.classList.contains('lit')) {
+                candle.classList.add('lit');
+                litCount++;
+                if (litCount === candles.length) {
+                    wishBtn.style.display = 'inline-block';
+                }
+            }
+        });
+    });
+
+    wishBtn.addEventListener('click', () => {
+        document.querySelector('.candles').style.display = 'none';
+        knife.style.display = 'block';
+    });
+
+    let cutting = false;
+    knife.addEventListener('mousedown', () => cutting = true);
+    document.addEventListener('mouseup', () => cutting = false);
+    document.addEventListener('mousemove', (e) => {
+        if (cutting) {
+            knife.style.position = 'absolute';
+            knife.style.left = e.pageX + 'px';
+            knife.style.top = e.pageY + 'px';
+            completeCut();
+        }
+    });
+
+    function completeCut() {
+        card.innerHTML = `<div class="party-card" id="toEnvelope">🎉 Continue for Birthday Wishes 🎉</div>`;
+        document.getElementById('toEnvelope').addEventListener('click', showEnvelopeScene);
+    }
+}
+
+/* New function for Envelope Scene */
+function showEnvelopeScene() {
+    card.classList.remove('bottom-left');
+    card.innerHTML = `
+        <div class="envelope-scene">
+            <h2>Click the envelope to open your surprise 💌</h2>
+            <div class="envelope" id="envelope">
+                <div class="flap"></div>
+                <div class="letter">
+                    <div class="placeholder-text">Happy Birthday, Ayush! 🎉
+
+To my unpaid therapist, personal career coach, and part-time life saver thanks for helping me heal faster than my phone charges at 1%. You’ve pushed me to study harder than my alarm pushes me to snooze, and I honestly don’t know where I’d be without your endless advice (and occasional roasting).
+
+May your life be as happy as you pretend to be when I text you at 2 AM with “urgent” drama. Wishing you success, laughter, and unlimited snacks because you deserve all the happiness in the world (and maybe a paycheck for putting up with me).
+
+Stay awesome, and don’t ever change unless it’s into party mode today. 🥳🎂</div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById('envelope').addEventListener('click', function() {
+        this.classList.toggle('open');
+    });
+}
+
+setTimeout(() => changeContent(steps[0].html), 2000);
+</script>
+</body>
+</html>
